@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRODTRACK — Bavaria</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* ── Bavaria Logo Colors ── */
+  --bav-rojo:    #E8001C;   /* rojo vivo del logo */
+  --bav-rojo2:   #C40018;   /* rojo oscuro hover   */
+  --bav-dorado:  #F0B800;   /* dorado exterior aro  */
+  --bav-dorado2: #D49A00;   /* dorado oscuro hover  */
+  --bav-blanco:  #FFFFFF;
+
+  /* ── UI fondos oscuros cálidos (sin azul) ── */
+  --bg:        #100C08;   /* casi negro cálido    */
+  --surface:   #1A1410;   /* superficie cálida    */
+  --surface2:  #221A14;   /* superficie 2         */
+  --surface3:  #2A2018;   /* superficie 3         */
+  --borde:     #38281E;   /* borde cálido         */
+  --borde2:    #4A3428;   /* borde 2              */
+
+  /* ── Semáforo operativo ── */
+  --verde:     #22C55E;
+  --amarillo:  #F0B800;   /* mismo dorado Bavaria */
+  --rojo:      #E8001C;   /* mismo rojo Bavaria   */
+  --azul-info: #60A5FA;   /* único azul, solo info */
+
+  --texto:     #F5EDE6;   /* blanco cálido        */
+  --texto2:    #9A8070;
+  --texto3:    #5A4035;
+
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+  --radio: 3px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--texto);font-family:var(--sans);min-height:100vh;overflow-x:hidden;font-size:14px;}
+.pantalla{display:none;min-height:100vh;flex-direction:column;}
+.pantalla.activa{display:flex;}
+
+/* ═══ INGRESO ═══ */
+#pantalla-ingreso{align-items:center;justify-content:center;position:relative;background:var(--bg);}
+.ingreso-fondo{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 85%, rgba(232,0,28,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 60% at 85% 15%, rgba(240,184,0,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(232,0,28,0.04) 0%, transparent 70%);
+}
+.ingreso-caja{
+  position:relative;width:420px;
+  background:var(--surface);
+  border:1px solid var(--borde2);
+  border-top:3px solid var(--bav-dorado);
+  padding:40px;
+  box-shadow:0 24px 60px rgba(0,0,0,0.5);
+}
+.logo-bavaria{
+  display:flex;align-items:center;gap:12px;margin-bottom:28px;
+  padding-bottom:24px;border-bottom:1px solid var(--borde);
+}
+.logo-texto-bavaria{font-family:var(--mono);font-size:10px;letter-spacing:4px;color:var(--bav-dorado);text-transform:uppercase;}
+.logo-texto-app{font-size:22px;font-weight:700;color:var(--texto);letter-spacing:-0.5px;}
+.logo-texto-sub{font-size:11px;color:var(--texto2);margin-top:2px;}
+.logo-version-tag{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--bav-rojo);background:rgba(200,16,46,0.1);border:1px solid rgba(200,16,46,0.3);padding:2px 7px;margin-top:4px;display:inline-block;}
+
+.etiqueta-campo{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--texto2);text-transform:uppercase;margin-bottom:6px;display:block;}
+.grupo-campo{margin-bottom:18px;}
+select,input[type="number"],input[type="time"]{
+  width:100%;background:var(--bg);border:1px solid var(--borde2);
+  color:var(--texto);padding:10px 14px;font-family:var(--sans);font-size:14px;
+  outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;
+  transition:border-color 0.2s;border-radius:var(--radio);
+}
+select:focus,input:focus{border-color:var(--bav-dorado);}
+.envoltorio-select{position:relative;}
+.envoltorio-select::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--texto2);pointer-events:none;}
+.etiqueta-rol{
+  margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:2px;
+  padding:5px 12px;border:1px solid var(--borde);color:var(--texto2);
+  display:inline-block;text-transform:uppercase;border-radius:var(--radio);
+}
+.etiqueta-rol.supervisor{border-color:var(--bav-dorado);color:var(--bav-dorado);}
+.etiqueta-rol.admin{border-color:var(--verde);color:var(--verde);}
+
+.boton-ingresar{
+  width:100%;background:linear-gradient(135deg,var(--bav-dorado),var(--bav-dorado2));
+  color:#000;border:none;padding:13px;font-family:var(--mono);font-size:12px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+  margin-top:6px;transition:all 0.2s;border-radius:var(--radio);
+}
+.boton-ingresar:hover{opacity:0.9;transform:translateY(-1px);}
+
+/* ═══ BARRA SUPERIOR ═══ */
+.barra-superior{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:56px;
+  border-bottom:1px solid var(--borde);
+  background:var(--surface);
+  position:sticky;top:0;z-index:50;
+}
+.barra-izq{display:flex;align-items:center;gap:14px;}
+.barra-logo{display:flex;align-items:center;gap:10px;}
+.barra-nombre-app{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--bav-dorado);}
+.barra-empresa{font-size:11px;color:var(--texto2);}
+.barra-sep{width:1px;height:20px;background:var(--borde2);}
+.barra-usuario{font-size:13px;color:var(--texto2);}
+.barra-usuario span{color:var(--texto);font-weight:600;}
+.barra-der{display:flex;align-items:center;gap:10px;}
+.insignia-rol{
+  font-family:var(--mono);font-size:10px;padding:4px 12px;
+  border:1px solid var(--borde2);color:var(--texto2);
+  letter-spacing:1px;text-transform:uppercase;border-radius:var(--radio);
+}
+.insignia-rol.supervisor{border-color:var(--bav-dorado);color:var(--bav-dorado);background:rgba(242,169,0,0.08);}
+.insignia-rol.admin{border-color:var(--verde);color:var(--verde);background:rgba(34,197,94,0.08);}
+.boton-salir{
+  background:none;border:1px solid var(--borde2);color:var(--texto2);
+  padding:6px 14px;font-size:11px;cursor:pointer;font-family:var(--mono);
+  letter-spacing:1px;transition:all 0.2s;border-radius:var(--radio);
+}
+.boton-salir:hover{border-color:var(--bav-rojo);color:var(--bav-rojo);}
+
+/* ═══ DISTRIBUCIÓN ═══ */
+.cuerpo-panel{display:flex;flex:1;overflow:hidden;}
+.barra-lateral{
+  width:230px;background:var(--surface);border-right:1px solid var(--borde);
+  padding:20px 0;flex-shrink:0;overflow-y:auto;
+}
+.seccion-lateral{
+  font-family:var(--mono);font-size:9px;letter-spacing:3px;
+  color:var(--texto3);text-transform:uppercase;padding:0 20px 8px;
+}
+.item-lateral{
+  display:flex;align-items:center;gap:10px;padding:10px 20px;
+  font-size:13px;color:var(--texto2);cursor:pointer;
+  transition:all 0.15s;border-left:3px solid transparent;
+}
+.item-lateral:hover{color:var(--texto);background:var(--surface2);}
+.item-lateral.activo{color:var(--texto);background:var(--surface2);border-left-color:var(--bav-dorado);}
+.item-lateral.oculto{display:none!important;}
+.item-lateral.especial{color:var(--bav-dorado);opacity:0.7;}
+.item-lateral.especial:hover{opacity:1;}
+.item-lateral.especial.activo{border-left-color:var(--bav-dorado);opacity:1;}
+.punto-lateral{width:6px;height:6px;border-radius:50%;background:var(--texto3);flex-shrink:0;}
+.item-lateral.activo .punto-lateral{background:var(--bav-dorado);}
+.item-lateral.especial .punto-lateral{background:var(--bav-dorado);}
+.divisor-lateral{height:1px;background:var(--borde);margin:12px 20px;}
+
+.contenido-principal{flex:1;overflow-y:auto;padding:28px 32px;}
+.panel{display:none;}
+.panel.activo{display:block;}
+
+/* ═══ ENCABEZADOS ═══ */
+.encabezado-panel{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;}
+.titulo-panel{font-size:18px;font-weight:700;color:var(--texto);}
+.subtitulo-panel{font-size:12px;color:var(--texto2);margin-top:4px;}
+.reloj{font-family:var(--mono);font-size:12px;color:var(--texto3);}
+
+/* ═══ TARJETAS RESUMEN ═══ */
+.fila-resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.tarjeta-stat{background:var(--surface);border:1px solid var(--borde);padding:16px 18px;border-radius:var(--radio);}
+.stat-etiqueta{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--texto3);text-transform:uppercase;margin-bottom:8px;}
+.stat-valor{font-family:var(--mono);font-size:22px;font-weight:700;}
+.sv-dorado{color:var(--bav-dorado);}
+.sv-verde{color:var(--verde);}
+.sv-rojo{color:var(--bav-rojo);}
+.sv-azul{color:var(--azul-info);}
+
+/* ═══ TARJETAS PROCESO ═══ */
+.cuadricula-procesos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px;}
+.tarjeta-proceso{
+  background:var(--surface);border:1px solid var(--borde);
+  padding:16px;position:relative;overflow:hidden;
+  transition:all 0.2s;cursor:pointer;border-radius:var(--radio);
+}
+.tarjeta-proceso:hover{border-color:var(--bav-dorado);transform:translateY(-1px);}
+.tarjeta-proceso::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.tp-verde::before{background:var(--verde);}
+.tp-amarillo::before{background:var(--amarillo);}
+.tp-rojo::before{background:var(--bav-rojo);}
+.tp-modulo{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--texto3);text-transform:uppercase;margin-bottom:5px;}
+.tp-nombre{font-size:12px;font-weight:600;margin-bottom:12px;line-height:1.3;color:var(--texto);}
+.tp-metrica{font-family:var(--mono);font-size:22px;font-weight:700;margin-bottom:3px;color:var(--texto);}
+.tp-metrica-label{font-size:11px;color:var(--texto2);margin-bottom:10px;}
+.barra-progreso{height:4px;background:var(--borde2);overflow:hidden;margin-bottom:6px;border-radius:2px;}
+.relleno-progreso{height:100%;transition:width 0.8s ease;border-radius:2px;}
+.rp-verde{background:var(--verde);}
+.rp-amarillo{background:var(--amarillo);}
+.rp-rojo{background:var(--bav-rojo);}
+.tp-pie{display:flex;justify-content:space-between;align-items:center;}
+.tp-pct{font-family:var(--mono);font-size:11px;font-weight:600;}
+.pct-verde{color:var(--verde);}
+.pct-amarillo{color:var(--amarillo);}
+.pct-rojo{color:var(--bav-rojo);}
+.tp-meta{font-size:10px;color:var(--texto3);}
+.etiqueta-manual{
+  position:absolute;top:10px;right:10px;
+  font-family:var(--mono);font-size:8px;letter-spacing:1px;
+  padding:2px 6px;border:1px solid var(--texto3);color:var(--texto3);text-transform:uppercase;
+}
+
+/* ═══ BANNERS ═══ */
+.aviso{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;margin-bottom:18px;border-radius:var(--radio);}
+.aviso.error{background:rgba(200,16,46,0.08);border:1px solid rgba(200,16,46,0.3);border-left:3px solid var(--bav-rojo);}
+.aviso.precaucion{background:rgba(242,169,0,0.08);border:1px solid rgba(242,169,0,0.3);border-left:3px solid var(--bav-dorado);}
+.aviso.informacion{background:rgba(240,184,0,0.07);border:1px solid rgba(240,184,0,0.25);border-left:3px solid var(--bav-dorado);}
+.aviso.exito{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);border-left:3px solid var(--verde);}
+.aviso-icono{font-size:14px;flex-shrink:0;margin-top:1px;}
+.aviso-texto{font-size:12px;color:var(--texto);line-height:1.6;}
+.aviso-texto strong{font-weight:600;}
+
+/* ═══ BARRA PROGRESO OPERARIO ═══ */
+.progreso-operario{
+  background:var(--surface);border:1px solid var(--borde);
+  border-top:3px solid var(--bav-dorado);
+  padding:20px 22px;margin-bottom:20px;border-radius:var(--radio);
+}
+.po-encabezado{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.po-titulo{font-size:16px;font-weight:700;}
+.po-proceso{font-size:12px;color:var(--texto2);}
+.po-pct-grande{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--bav-dorado);}
+.po-barra-grande{height:10px;background:var(--borde2);border-radius:5px;overflow:hidden;margin-bottom:10px;}
+.po-relleno{height:100%;background:linear-gradient(90deg,var(--bav-dorado),var(--bav-dorado2));transition:width 1s ease;border-radius:5px;}
+.po-etiquetas{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--texto2);}
+
+/* ═══ TARJETA BIENVENIDA OPERARIO ═══ */
+.bienvenida-operario{
+  background:var(--surface2);border:1px solid var(--borde2);
+  padding:16px 20px;margin-bottom:16px;
+  display:flex;align-items:center;gap:14px;border-radius:var(--radio);
+}
+.bo-avatar{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--bav-rojo),var(--bav-rojo2));
+  border:2px solid var(--bav-dorado);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;font-size:14px;color:white;
+}
+.bo-nombre{font-size:15px;font-weight:600;}
+.bo-proceso{font-size:12px;color:var(--texto2);}
+
+/* ═══ FORMULARIOS ═══ */
+.tarjeta-formulario{
+  background:var(--surface);border:1px solid var(--borde);
+  padding:26px;border-radius:var(--radio);max-width:600px;
+}
+.form-titulo{font-family:var(--mono);font-size:13px;font-weight:600;margin-bottom:4px;color:var(--bav-dorado);}
+.form-descripcion{font-size:12px;color:var(--texto2);margin-bottom:20px;}
+.cuadricula-campos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+.advertencia-campo{display:none;font-size:11px;color:var(--bav-rojo);margin-top:5px;}
+.advertencia-campo.visible{display:block;}
+input.invalido{border-color:var(--bav-rojo)!important;}
+.boton-guardar{
+  width:100%;background:linear-gradient(135deg,var(--bav-dorado),var(--bav-dorado2));
+  color:#000;border:none;padding:13px;font-family:var(--mono);font-size:11px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+  transition:all 0.2s;border-radius:var(--radio);
+}
+.boton-guardar:hover{opacity:0.9;}
+.boton-guardar.alerta-confirmacion{background:var(--bav-rojo);color:#fff;}
+
+/* ═══ TIEMPO MUERTO ═══ */
+.seccion-tiempo-muerto{margin-top:20px;max-width:600px;}
+.tm-titulo{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--texto2);text-transform:uppercase;margin-bottom:12px;}
+.tm-botones{display:flex;gap:10px;margin-bottom:12px;}
+.boton-pausa{
+  padding:8px 16px;font-family:var(--mono);font-size:11px;letter-spacing:1px;
+  border:1px solid var(--borde2);background:var(--surface2);color:var(--texto2);
+  cursor:pointer;transition:all 0.2s;border-radius:var(--radio);text-transform:uppercase;
+}
+.boton-pausa.activo{background:rgba(200,16,46,0.15);border-color:var(--bav-rojo);color:var(--bav-rojo);}
+.boton-pausa:hover:not(.activo){border-color:var(--bav-dorado);color:var(--bav-dorado);}
+.causas-pausa{display:none;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.causas-pausa.visible{display:flex;}
+.causa-btn{
+  padding:6px 12px;font-size:11px;border:1px solid var(--borde2);
+  background:var(--surface2);color:var(--texto2);cursor:pointer;
+  transition:all 0.2s;border-radius:var(--radio);
+}
+.causa-btn.seleccionada{background:rgba(242,169,0,0.15);border-color:var(--bav-dorado);color:var(--bav-dorado);}
+.cronometro-pausa{
+  font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bav-rojo);
+  display:none;margin-bottom:8px;
+}
+.cronometro-pausa.visible{display:block;}
+
+/* ═══ BOTONES PROCESO SUPERVISOR ═══ */
+.boton-proceso{
+  background:var(--surface2);border:1px solid var(--borde2);color:var(--texto2);
+  padding:8px 14px;font-family:var(--mono);font-size:10px;letter-spacing:1px;
+  cursor:pointer;transition:all 0.2s;text-transform:uppercase;border-radius:var(--radio);
+}
+.boton-proceso:hover,.boton-proceso.activo{
+  background:linear-gradient(135deg,var(--bav-dorado),var(--bav-dorado2));
+  border-color:var(--bav-dorado);color:#000;
+}
+
+/* ═══ CIERRE DE TURNO ═══ */
+.resumen-cierre{
+  background:var(--surface);border:1px solid var(--borde);
+  border-top:3px solid var(--bav-dorado);padding:24px;
+  margin-bottom:20px;border-radius:var(--radio);
+}
+.rc-encabezado{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+.rc-titulo{font-size:16px;font-weight:700;}
+.rc-turno{font-family:var(--mono);font-size:11px;color:var(--bav-dorado);}
+.rc-cuadricula{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.rc-stat{background:var(--surface2);padding:14px 16px;border-radius:var(--radio);border:1px solid var(--borde);}
+.rc-stat-label{font-size:11px;color:var(--texto2);margin-bottom:6px;}
+.rc-stat-valor{font-family:var(--mono);font-size:18px;font-weight:700;}
+.lista-cierre{display:flex;flex-direction:column;gap:8px;}
+.item-cierre{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;background:var(--surface2);border-radius:var(--radio);
+  border:1px solid var(--borde);
+}
+.ic-nombre{font-size:13px;font-weight:500;}
+.ic-valor{font-family:var(--mono);font-size:12px;color:var(--texto2);}
+.ic-estado{font-family:var(--mono);font-size:10px;padding:3px 8px;text-transform:uppercase;border-radius:var(--radio);}
+.ice-bien{color:var(--verde);border:1px solid var(--verde);}
+.ice-riesgo{color:var(--amarillo);border:1px solid var(--amarillo);}
+.ice-bajo{color:var(--bav-rojo);border:1px solid var(--bav-rojo);}
+.boton-cerrar-turno{
+  width:100%;background:linear-gradient(135deg,var(--bav-rojo),#A00E25);
+  color:white;border:none;padding:14px;font-family:var(--mono);font-size:12px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+  transition:all 0.2s;border-radius:var(--radio);margin-top:16px;
+}
+.boton-cerrar-turno:hover{opacity:0.9;}
+
+/* ═══ COMPARADOR DE TURNOS ═══ */
+.tabla-comparador{width:100%;border-collapse:collapse;margin-bottom:20px;}
+.tabla-comparador th{
+  font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--texto3);
+  text-transform:uppercase;padding:10px 16px;text-align:left;
+  border-bottom:1px solid var(--borde);background:var(--surface2);
+}
+.tabla-comparador th.turno-col{color:var(--bav-dorado);border-bottom:2px solid var(--bav-dorado);}
+.tabla-comparador td{padding:12px 16px;font-size:12px;color:var(--texto2);border-bottom:1px solid var(--borde);}
+.tabla-comparador tr:hover td{background:var(--surface2);}
+.td-proceso-nombre{color:var(--texto);font-weight:600;}
+.celda-turno{font-family:var(--mono);font-size:12px;text-align:center;}
+.ct-bien{color:var(--verde);}
+.ct-riesgo{color:var(--amarillo);}
+.ct-bajo{color:var(--bav-rojo);}
+
+/* ═══ COHERENCIA ═══ */
+.tabla-coherencia{width:100%;border-collapse:collapse;margin-bottom:20px;}
+.tabla-coherencia th{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--texto3);text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--borde);background:var(--surface2);}
+.tabla-coherencia td{padding:12px 14px;font-size:12px;color:var(--texto2);border-bottom:1px solid var(--borde);}
+.tabla-coherencia tr:hover td{background:var(--surface2);}
+.td-nombre-proceso{color:var(--texto);font-weight:600;}
+.co-ok{color:var(--verde);font-family:var(--mono);font-size:11px;}
+.co-alerta{color:var(--amarillo);font-family:var(--mono);font-size:11px;}
+.co-error{color:var(--bav-rojo);font-family:var(--mono);font-size:11px;}
+
+/* ═══ HISTORIAL ═══ */
+.contenedor-tabla{background:var(--surface);border:1px solid var(--borde);overflow:hidden;border-radius:var(--radio);}
+.encabezado-tabla{padding:14px 18px;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;}
+.titulo-tabla{font-family:var(--mono);font-size:11px;color:var(--texto2);letter-spacing:1px;}
+.boton-exportar{
+  font-family:var(--mono);font-size:10px;letter-spacing:1px;
+  color:var(--bav-dorado);background:none;border:1px solid var(--bav-dorado);
+  padding:5px 12px;cursor:pointer;transition:all 0.2s;border-radius:var(--radio);
+}
+.boton-exportar:hover{background:var(--bav-dorado);color:#000;}
+table{width:100%;border-collapse:collapse;}
+th{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--texto3);text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--borde);background:var(--surface2);}
+td{padding:11px 14px;font-size:12px;color:var(--texto2);border-bottom:1px solid var(--borde);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+.td-proceso{color:var(--texto);font-weight:600;}
+.pastilla{font-family:var(--mono);font-size:9px;letter-spacing:1px;padding:3px 8px;text-transform:uppercase;border-radius:var(--radio);}
+.p-verde{color:var(--verde);border:1px solid var(--verde);}
+.p-amarillo{color:var(--amarillo);border:1px solid var(--amarillo);}
+.p-rojo{color:var(--bav-rojo);border:1px solid var(--bav-rojo);}
+
+/* ═══ HOJA DE RUTA ═══ */
+.cuadricula-ruta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.tarjeta-fase{background:var(--surface);border:1px solid var(--borde);padding:22px;border-radius:var(--radio);}
+.fase-etiqueta{font-family:var(--mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;}
+.fase-cp{color:var(--bav-dorado);}
+.fase-mp{color:var(--bav-dorado);}
+.fase-lp{color:var(--verde);}
+.fase-titulo{font-size:14px;font-weight:700;margin-bottom:14px;}
+.lista-fase{display:flex;flex-direction:column;gap:9px;}
+.item-fase{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--texto2);}
+.item-fase .fi-icono{
+  flex-shrink:0;width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--mono);
+}
+.fi-hecho{background:rgba(34,197,94,0.15);color:var(--verde);}
+.fi-siguiente{background:rgba(240,184,0,0.15);color:var(--bav-dorado);}
+.fi-futuro{background:rgba(255,255,255,0.05);color:var(--texto3);}
+
+/* ═══ SENSÓRICA ═══ */
+.cuadricula-sensores{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:24px;}
+.tarjeta-sensor{background:var(--surface);border:1px solid var(--borde);padding:18px;border-radius:var(--radio);}
+.tarjeta-sensor.propuesto{border-style:dashed;border-color:var(--bav-dorado);}
+.sensor-estado{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.se-propuesto{color:var(--bav-dorado);}
+.sensor-nombre{font-size:13px;font-weight:700;margin-bottom:4px;}
+.sensor-proceso{font-size:11px;color:var(--texto2);margin-bottom:10px;}
+.sensor-tecnologia{
+  font-family:var(--mono);font-size:10px;color:var(--texto3);
+  padding:4px 8px;border:1px solid var(--borde);display:inline-block;border-radius:var(--radio);
+}
+.sensor-beneficio{font-size:11px;color:var(--texto2);margin-top:10px;line-height:1.5;}
+
+/* ═══ OFFLINE ═══ */
+.insignia-sin-red{
+  display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;
+  color:var(--amarillo);padding:7px 14px;border:1px solid rgba(242,169,0,0.4);
+  margin-bottom:18px;width:fit-content;opacity:0;
+  animation:aparecer 0.5s 0.3s forwards;border-radius:var(--radio);
+}
+@keyframes aparecer{to{opacity:1;}}
+.punto-pulso{width:6px;height:6px;background:var(--amarillo);border-radius:50%;animation:pulso 2s infinite;}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* ═══ NOTIFICACIÓN ═══ */
+.notificacion{
+  position:fixed;bottom:24px;right:24px;background:var(--surface);
+  border:1px solid var(--verde);border-left:4px solid var(--verde);
+  padding:14px 20px;display:flex;align-items:center;gap:12px;
+  font-size:13px;z-index:200;opacity:0;transform:translateY(8px);
+  transition:all 0.3s;pointer-events:none;border-radius:var(--radio);
+  box-shadow:0 8px 30px rgba(0,0,0,0.4);max-width:360px;
+}
+.notificacion.visible{opacity:1;transform:translateY(0);}
+.not-icono{font-family:var(--mono);font-size:14px;}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--borde2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ PANTALLA DE INGRESO ═══════════ -->
+<div id="pantalla-ingreso" class="pantalla activa">
+  <div class="ingreso-fondo"></div>
+  <div class="ingreso-caja">
+    <div class="logo-bavaria">
+      <!-- Logo Bavaria: aro dorado, B roja, águila blanca -->
+      <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+        <!-- Aro dorado exterior -->
+        <circle cx="28" cy="28" r="27" fill="none" stroke="url(#grad-dorado)" stroke-width="5"/>
+        <!-- Fondo blanco interior -->
+        <circle cx="28" cy="28" r="23" fill="white"/>
+        <!-- B roja Bavaria -->
+        <text x="28" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="900" fill="#E8001C">B</text>
+        <!-- Silueta águila blanca (simplificada) sobre la B -->
+        <ellipse cx="31" cy="21" rx="4" ry="3" fill="white" opacity="0.95"/>
+        <ellipse cx="29" cy="19" rx="2.5" ry="2" fill="white" opacity="0.95"/>
+        <!-- gradiente dorado -->
+        <defs>
+          <linearGradient id="grad-dorado" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F5C800"/>
+            <stop offset="50%" stop-color="#F0B800"/>
+            <stop offset="100%" stop-color="#C88A00"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div>
+        <div class="logo-texto-bavaria">Bavaria · Planta</div>
+        <div class="logo-texto-app">PRODTRACK</div>
+        <div class="logo-texto-sub">Sistema de Seguimiento de Productividad</div>
+        <div class="logo-version-tag">VERSIÓN 3.0 · FASE PILOTO</div>
+      </div>
+    </div>
+
+    <div class="grupo-campo">
+      <label class="etiqueta-campo">Usuario</label>
+      <div class="envoltorio-select">
+        <select id="sel-usuario" onchange="alCambiarUsuario()">
+          <option value="">Seleccionar usuario...</option>
+          <optgroup label="─ OPERARIOS ─">
+            <option value="operario|f-insp|Carlos Ramírez|Inspección de Envase">OP-01 · Carlos Ramírez — Inspección de Envase</option>
+            <option value="operario|f-fixing|Laura Gómez|Fixing">OP-02 · Laura Gómez — Fixing</option>
+            <option value="operario|f-extra|Miguel Torres|Envase Extrasucio">OP-03 · Miguel Torres — Envase Extrasucio</option>
+            <option value="operario|f-tapa|Daniela Cruz|Tapacódigo">OP-04 · Daniela Cruz — Tapacódigo</option>
+            <option value="operario|f-sort|Jorge Peña|Sorting">OP-05 · Jorge Peña — Sorting</option>
+            <option value="operario|f-maq|Sandra Ríos|Maquila">OP-06 · Sandra Ríos — Maquila</option>
+            <option value="operario|f-est|Felipe Mora|Reparación de Estibas">OP-07 · Felipe Mora — Reparación de Estibas</option>
+            <option value="operario|f-vert|Camila Díaz|Vertimientos">OP-08 · Camila Díaz — Vertimientos</option>
+          </optgroup>
+          <optgroup label="─ SUPERVISORES / ADMIN ─">
+            <option value="supervisor||Andrés Vargas|Supervisor de Turno">SUP-01 · Andrés Vargas — Supervisor</option>
+            <option value="admin||Gerencia Operaciones|Administrador">ADM-01 · Gerencia de Operaciones</option>
+          </optgroup>
+        </select>
+      </div>
+      <div id="vista-previa-rol" class="etiqueta-rol" style="display:none"></div>
+    </div>
+
+    <div class="grupo-campo">
+      <label class="etiqueta-campo">Turno activo</label>
+      <div class="envoltorio-select">
+        <select id="sel-turno">
+          <option>Turno 1 · 06:00 – 14:00</option>
+          <option>Turno 2 · 14:00 – 22:00</option>
+          <option>Turno 3 · 22:00 – 06:00</option>
+        </select>
+      </div>
+    </div>
+    <button class="boton-ingresar" onclick="ingresar()">INGRESAR AL SISTEMA</button>
+  </div>
+</div>
+
+<!-- ═══════════ PANEL PRINCIPAL ═══════════ -->
+<div id="pantalla-principal" class="pantalla">
+
+  <div class="barra-superior">
+    <div class="barra-izq">
+      <div class="barra-logo">
+        <svg width="34" height="34" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="27" fill="none" stroke="url(#grad-top)" stroke-width="5"/>
+          <circle cx="28" cy="28" r="23" fill="white"/>
+          <text x="28" y="38" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="900" fill="#E8001C">B</text>
+          <ellipse cx="31" cy="21" rx="4" ry="3" fill="white" opacity="0.95"/>
+          <ellipse cx="29" cy="19" rx="2.5" ry="2" fill="white" opacity="0.95"/>
+          <defs>
+            <linearGradient id="grad-top" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F5C800"/>
+              <stop offset="100%" stop-color="#C88A00"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <div class="barra-nombre-app">PRODTRACK</div>
+          <div class="barra-empresa">Bavaria S.A.</div>
+        </div>
+      </div>
+      <div class="barra-sep"></div>
+      <div class="barra-usuario">Bienvenido, <span id="barra-nombre">—</span></div>
+    </div>
+    <div class="barra-der">
+      <div id="insignia-rol" class="insignia-rol">—</div>
+      <button class="boton-salir" onclick="salir()">SALIR</button>
+    </div>
+  </div>
+
+  <div class="cuerpo-panel">
+    <!-- BARRA LATERAL -->
+    <div class="barra-lateral">
+      <div class="seccion-lateral">Principal</div>
+      <div class="item-lateral oculto" id="nav-vista-general"   onclick="irA('vista-general',this)"><div class="punto-lateral"></div>Vista General</div>
+      <div class="item-lateral"        id="nav-mi-registro"     onclick="irA('mi-registro',this)"><div class="punto-lateral"></div>Mi Registro</div>
+      <div class="item-lateral oculto" id="nav-tiempos-muertos" onclick="irA('tiempos-muertos',this)"><div class="punto-lateral"></div>Tiempos Muertos</div>
+      <div class="item-lateral oculto" id="nav-cierre-turno"    onclick="irA('cierre-turno',this)"><div class="punto-lateral"></div>Cierre de Turno</div>
+      <div class="item-lateral oculto" id="nav-historial"       onclick="irA('historial',this)"><div class="punto-lateral"></div>Historial</div>
+      <div class="item-lateral oculto" id="nav-coherencia"      onclick="irA('coherencia',this)"><div class="punto-lateral"></div>Coherencia de Datos</div>
+      <div class="item-lateral oculto" id="nav-comparador"      onclick="irA('comparador',this)"><div class="punto-lateral"></div>Comparador de Turnos</div>
+      <div class="divisor-lateral"></div>
+      <div class="seccion-lateral">Evolución</div>
+      <div class="item-lateral especial oculto" id="nav-hoja-ruta" onclick="irA('hoja-ruta',this)"><div class="punto-lateral"></div>Hoja de Ruta</div>
+      <div class="item-lateral especial oculto" id="nav-sensorica" onclick="irA('sensorica',this)"><div class="punto-lateral"></div>Sensórica Propuesta</div>
+    </div>
+
+    <div class="contenido-principal">
+
+      <!-- ─── VISTA GENERAL ─── -->
+      <div id="panel-vista-general" class="panel">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel">Estado de Planta</div><div class="subtitulo-panel">Turno en curso · todos los procesos</div></div>
+          <div class="reloj" id="reloj">--:--:--</div>
+        </div>
+        <div class="aviso error" id="aviso-anomalia">
+          <div class="aviso-icono" style="color:var(--bav-rojo)">⚠</div>
+          <div class="aviso-texto"><strong>2 anomalías detectadas en datos del turno.</strong> Sorting reportó 410 unidades pero bodega registra 380. Vertimientos supera 18% el histórico. Verifique antes de cerrar turno.</div>
+        </div>
+        <div class="fila-resumen">
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Procesos Activos</div><div class="stat-valor sv-dorado">6/8</div></div>
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Cumplimiento Global</div><div class="stat-valor sv-verde">82%</div></div>
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Anomalías Detectadas</div><div class="stat-valor sv-rojo">2</div></div>
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Registros del Turno</div><div class="stat-valor" id="contador-registros">8</div></div>
+        </div>
+        <div class="cuadricula-procesos">
+          <div class="tarjeta-proceso tp-verde"><div class="etiqueta-manual">MANUAL</div><div class="tp-modulo">Cualytrack</div><div class="tp-nombre">Inspección de Envase</div><div class="tp-metrica">11</div><div class="tp-metrica-label">estibas completadas</div><div class="barra-progreso"><div class="relleno-progreso rp-verde" style="width:78%"></div></div><div class="tp-pie"><div class="tp-pct pct-verde">78%</div><div class="tp-meta">meta: 14</div></div></div>
+          <div class="tarjeta-proceso tp-amarillo"><div class="etiqueta-manual">MANUAL</div><div class="tp-modulo">Cualytrack</div><div class="tp-nombre">Fixing</div><div class="tp-metrica">142</div><div class="tp-metrica-label">envases intervenidos</div><div class="barra-progreso"><div class="relleno-progreso rp-amarillo" style="width:63%"></div></div><div class="tp-pie"><div class="tp-pct pct-amarillo">63%</div><div class="tp-meta">ritmo lento</div></div></div>
+          <div class="tarjeta-proceso tp-verde"><div class="etiqueta-manual">MANUAL</div><div class="tp-modulo">Cualytrack</div><div class="tp-nombre">Envase Extrasucio</div><div class="tp-metrica">89%</div><div class="tp-metrica-label">tasa de recuperación</div><div class="barra-progreso"><div class="relleno-progreso rp-verde" style="width:89%"></div></div><div class="tp-pie"><div class="tp-pct pct-verde">89%</div><div class="tp-meta">óptimo</div></div></div>
+          <div class="tarjeta-proceso tp-verde"><div class="etiqueta-manual">MANUAL</div><div class="tp-modulo">Flujo de Producción</div><div class="tp-nombre">Tapacódigo</div><div class="tp-metrica">320</div><div class="tp-metrica-label">bandejas completadas</div><div class="barra-progreso"><div class="relleno-progreso rp-verde" style="width:85%"></div></div><div class="tp-pie"><div class="tp-pct pct-verde">85%</div><div class="tp-meta">en ritmo</div></div></div>
+          <div class="tarjeta-proceso tp-rojo"><div class="etiqueta-manual">MANUAL</div><div class="tp-modulo">Flujo de Producción</div><div class="tp-nombre">Sorting</div><div class="tp-metrica">410</div><div class="tp-metrica-label">unidades clasificadas</div><div class="barra-progreso"><div class="relleno-progreso rp-rojo" style="width:51%"></div></div><div class="tp-pie"><div class="tp-pct pct-rojo">51% ⚠</div><div class="tp-meta">anomalía vs bodega</div></div></div>
+          <div class="tarjeta-proceso tp-verde"><div class="etiqueta-manual">MANUAL</div><div class="tp-modulo">Flujo de Producción</div><div class="tp-nombre">Maquila</div><div class="tp-metrica">1.240</div><div class="tp-metrica-label">unidades reconfiguradas</div><div class="barra-progreso"><div class="relleno-progreso rp-verde" style="width:91%"></div></div><div class="tp-pie"><div class="tp-pct pct-verde">91%</div><div class="tp-meta">4 personas</div></div></div>
+          <div class="tarjeta-proceso tp-verde"><div class="etiqueta-manual">MANUAL</div><div class="tp-modulo">Soporte Operativo</div><div class="tp-nombre">Reparación de Estibas</div><div class="tp-metrica">18</div><div class="tp-metrica-label">estibas reparadas</div><div class="barra-progreso"><div class="relleno-progreso rp-verde" style="width:90%"></div></div><div class="tp-pie"><div class="tp-pct pct-verde">90%</div><div class="tp-meta">aptas: 16</div></div></div>
+          <div class="tarjeta-proceso tp-amarillo"><div class="etiqueta-manual">MANUAL</div><div class="tp-modulo">Soporte Operativo</div><div class="tp-nombre">Vertimientos</div><div class="tp-metrica">84L</div><div class="tp-metrica-label">volumen vertido hoy</div><div class="barra-progreso"><div class="relleno-progreso rp-amarillo" style="width:42%"></div></div><div class="tp-pie"><div class="tp-pct pct-amarillo">+18% histórico</div><div class="tp-meta">revisar causa</div></div></div>
+        </div>
+        <div class="aviso informacion">
+          <div class="aviso-icono" style="color:var(--bav-dorado)">ℹ</div>
+          <div class="aviso-texto">Los procesos marcados <strong>MANUAL</strong> dependen del registro del operario. Consulta <strong>Hoja de Ruta</strong> para ver el plan de automatización progresiva.</div>
+        </div>
+      </div>
+
+      <!-- ─── MI REGISTRO ─── -->
+      <div id="panel-mi-registro" class="panel activo">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel" id="titulo-registro">Mi Registro</div><div class="subtitulo-panel" id="subtitulo-registro">—</div></div>
+        </div>
+        <div class="insignia-sin-red"><div class="punto-pulso"></div>SIN RED ACTIVO · se sincroniza al conectar</div>
+
+        <!-- Bloque operario -->
+        <div id="bloque-operario" style="display:none">
+          <div class="bienvenida-operario">
+            <div class="bo-avatar" id="bo-iniciales">—</div>
+            <div><div class="bo-nombre" id="bo-nombre">—</div><div class="bo-proceso" id="bo-proceso">—</div></div>
+          </div>
+
+          <!-- Barra de progreso del operario -->
+          <div class="progreso-operario" id="bloque-progreso">
+            <div class="po-encabezado">
+              <div><div class="po-titulo" id="po-titulo">Avance del turno</div><div class="po-proceso" id="po-proceso-sub">—</div></div>
+              <div class="po-pct-grande" id="po-porcentaje">0%</div>
+            </div>
+            <div class="po-barra-grande"><div class="po-relleno" id="po-relleno" style="width:0%"></div></div>
+            <div class="po-etiquetas"><span id="po-actual">0 de 0</span><span id="po-meta-label">Meta: —</span></div>
+          </div>
+
+          <div class="aviso informacion" style="margin-bottom:16px">
+            <div class="aviso-icono" style="color:var(--bav-dorado)">ℹ</div>
+            <div class="aviso-texto">El sistema valida los datos que ingreses. Si hay un valor fuera de lo esperado, recibirás una advertencia antes de guardar.</div>
+          </div>
+          <div id="ranura-formulario-operario"></div>
+
+          <!-- Registro de tiempo muerto -->
+          <div class="seccion-tiempo-muerto">
+            <div class="tm-titulo">Registrar tiempo sin producción</div>
+            <div class="tm-botones">
+              <button class="boton-pausa" id="btn-iniciar-pausa" onclick="iniciarPausa()">⏸ Iniciar pausa</button>
+              <button class="boton-pausa" id="btn-fin-pausa" onclick="finalizarPausa()" style="display:none">▶ Reanudar</button>
+            </div>
+            <div class="causas-pausa" id="causas-pausa">
+              <button class="causa-btn" onclick="seleccionarCausa(this,'Sin material')">Sin material</button>
+              <button class="causa-btn" onclick="seleccionarCausa(this,'Falla de equipo')">Falla de equipo</button>
+              <button class="causa-btn" onclick="seleccionarCausa(this,'Espera de instrucciones')">Espera instrucciones</button>
+              <button class="causa-btn" onclick="seleccionarCausa(this,'Descanso programado')">Descanso programado</button>
+              <button class="causa-btn" onclick="seleccionarCausa(this,'Otro')">Otro</button>
+            </div>
+            <div class="cronometro-pausa" id="cronometro">00:00</div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--texto2)" id="total-pausa-label"></div>
+          </div>
+        </div>
+
+        <!-- Bloque supervisor -->
+        <div id="bloque-supervisor" style="display:none">
+          <div class="aviso precaucion" style="margin-bottom:16px">
+            <div class="aviso-icono" style="color:var(--amarillo)">⚠</div>
+            <div class="aviso-texto">Modo supervisor: puedes registrar datos de cualquier proceso manualmente. Los registros quedan vinculados a tu usuario.</div>
+          </div>
+          <div style="font-size:13px;color:var(--texto2);margin-bottom:14px">Selecciona el proceso:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px" id="botones-proceso"></div>
+          <div id="ranura-formulario-supervisor"></div>
+        </div>
+      </div>
+
+      <!-- ─── TIEMPOS MUERTOS ─── -->
+      <div id="panel-tiempos-muertos" class="panel">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel">Tiempos Muertos del Turno</div><div class="subtitulo-panel">Pausas registradas · causa e impacto</div></div>
+        </div>
+        <div class="fila-resumen" style="grid-template-columns:repeat(3,1fr)">
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Total tiempo muerto</div><div class="stat-valor sv-rojo" id="total-tiempo-muerto">0 min</div></div>
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Pausas registradas</div><div class="stat-valor sv-dorado" id="total-pausas">0</div></div>
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Causa más frecuente</div><div class="stat-valor" style="font-size:14px" id="causa-frecuente">—</div></div>
+        </div>
+        <div class="contenedor-tabla">
+          <div class="encabezado-tabla">
+            <div class="titulo-tabla">REGISTRO DE PAUSAS · TURNO EN CURSO</div>
+          </div>
+          <table>
+            <thead><tr><th>Inicio</th><th>Fin</th><th>Duración</th><th>Proceso</th><th>Causa</th></tr></thead>
+            <tbody id="tabla-pausas"><tr><td colspan="5" style="text-align:center;color:var(--texto3);padding:24px">No hay pausas registradas en este turno</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── CIERRE DE TURNO ─── -->
+      <div id="panel-cierre-turno" class="panel">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel">Cierre de Turno</div><div class="subtitulo-panel">Resumen automático · listo para generar</div></div>
+        </div>
+        <div class="aviso precaucion" style="margin-bottom:20px">
+          <div class="aviso-icono" style="color:var(--amarillo)">⚠</div>
+          <div class="aviso-texto">Antes de cerrar el turno, verifica que no haya anomalías pendientes en <strong>Coherencia de Datos</strong>. Una vez cerrado, el resumen queda grabado y no puede modificarse.</div>
+        </div>
+        <div class="resumen-cierre">
+          <div class="rc-encabezado">
+            <div><div class="rc-titulo">Resumen del Turno</div></div>
+            <div class="rc-turno" id="rc-turno-label">—</div>
+          </div>
+          <div class="rc-cuadricula">
+            <div class="rc-stat"><div class="rc-stat-label">Procesos con meta cumplida</div><div class="rc-stat-valor" style="color:var(--verde)">5 / 8</div></div>
+            <div class="rc-stat"><div class="rc-stat-label">Total tiempo muerto</div><div class="rc-stat-valor sv-rojo" id="rc-tiempo-muerto">0 min</div></div>
+            <div class="rc-stat"><div class="rc-stat-label">Registros capturados</div><div class="rc-stat-valor sv-dorado" id="rc-registros">8</div></div>
+          </div>
+          <div class="lista-cierre">
+            <div class="item-cierre"><span class="ic-nombre">Inspección de Envase</span><span class="ic-valor">11 / 14 estibas</span><span class="ic-estado ice-riesgo">78%</span></div>
+            <div class="item-cierre"><span class="ic-nombre">Fixing</span><span class="ic-valor">142 envases</span><span class="ic-estado ice-riesgo">63%</span></div>
+            <div class="item-cierre"><span class="ic-nombre">Envase Extrasucio</span><span class="ic-valor">89% recuperación</span><span class="ic-estado ice-bien">Óptimo</span></div>
+            <div class="item-cierre"><span class="ic-nombre">Tapacódigo</span><span class="ic-valor">320 bandejas</span><span class="ic-estado ice-bien">85%</span></div>
+            <div class="item-cierre"><span class="ic-nombre">Sorting</span><span class="ic-valor">410 unidades</span><span class="ic-estado ice-bajo">51% ⚠</span></div>
+            <div class="item-cierre"><span class="ic-nombre">Maquila</span><span class="ic-valor">1.240 unidades</span><span class="ic-estado ice-bien">91%</span></div>
+            <div class="item-cierre"><span class="ic-nombre">Reparación de Estibas</span><span class="ic-valor">18 estibas</span><span class="ic-estado ice-bien">90%</span></div>
+            <div class="item-cierre"><span class="ic-nombre">Vertimientos</span><span class="ic-valor">84 litros</span><span class="ic-estado ice-riesgo">+18% histórico</span></div>
+          </div>
+          <button class="boton-cerrar-turno" onclick="cerrarTurno()">CERRAR TURNO Y GENERAR REPORTE</button>
+        </div>
+      </div>
+
+      <!-- ─── HISTORIAL ─── -->
+      <div id="panel-historial" class="panel">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel">Historial del Turno</div><div class="subtitulo-panel">Registros manuales · solo supervisión</div></div>
+        </div>
+        <div class="aviso precaucion" style="margin-bottom:18px">
+          <div class="aviso-icono" style="color:var(--amarillo)">⚠</div>
+          <div class="aviso-texto"><strong>Recuerda:</strong> estos datos son de registro manual. Valida cifras críticas en <strong>Coherencia de Datos</strong> antes de tomar decisiones.</div>
+        </div>
+        <div class="contenedor-tabla">
+          <div class="encabezado-tabla">
+            <div class="titulo-tabla">REGISTROS · TURNO EN CURSO</div>
+            <button class="boton-exportar" onclick="exportarCSV()">↓ EXPORTAR EXCEL</button>
+          </div>
+          <table>
+            <thead><tr><th>Hora</th><th>Proceso</th><th>Operario</th><th>Cantidad</th><th>Validación</th><th>Estado</th></tr></thead>
+            <tbody id="tabla-historial">
+              <tr><td>07:14</td><td class="td-proceso">Inspección de Envase</td><td>OP-01 Carlos R.</td><td>3 estibas</td><td><span class="co-ok">✓ Coherente</span></td><td><span class="pastilla p-verde">✓ OK</span></td></tr>
+              <tr><td>07:42</td><td class="td-proceso">Tapacódigo</td><td>OP-04 Daniela C.</td><td>80 bandejas</td><td><span class="co-ok">✓ Coherente</span></td><td><span class="pastilla p-verde">✓ OK</span></td></tr>
+              <tr><td>08:05</td><td class="td-proceso">Sorting</td><td>OP-05 Jorge P.</td><td>120 unidades</td><td><span class="co-alerta">⚠ Revisar</span></td><td><span class="pastilla p-amarillo">⚠ LENTO</span></td></tr>
+              <tr><td>08:30</td><td class="td-proceso">Fixing</td><td>OP-02 Laura G.</td><td>48 envases</td><td><span class="co-ok">✓ Coherente</span></td><td><span class="pastilla p-verde">✓ OK</span></td></tr>
+              <tr><td>09:15</td><td class="td-proceso">Reparación de Estibas</td><td>OP-07 Felipe M.</td><td>6 estibas</td><td><span class="co-ok">✓ Coherente</span></td><td><span class="pastilla p-verde">✓ OK</span></td></tr>
+              <tr><td>09:48</td><td class="td-proceso">Vertimientos</td><td>OP-08 Camila D.</td><td>28L</td><td><span class="co-alerta">⚠ +18% histórico</span></td><td><span class="pastilla p-amarillo">⚠ REVISAR</span></td></tr>
+              <tr><td>10:22</td><td class="td-proceso">Maquila</td><td>OP-06 Sandra R.</td><td>400 unidades</td><td><span class="co-ok">✓ Coherente</span></td><td><span class="pastilla p-verde">✓ OK</span></td></tr>
+              <tr><td>10:55</td><td class="td-proceso">Envase Extrasucio</td><td>OP-03 Miguel T.</td><td>95 envases</td><td><span class="co-ok">✓ Coherente</span></td><td><span class="pastilla p-verde">✓ OK</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── COHERENCIA DE DATOS ─── -->
+      <div id="panel-coherencia" class="panel">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel">Coherencia de Datos</div><div class="subtitulo-panel">Cruce entre registros del sistema y datos de bodega</div></div>
+        </div>
+        <div class="aviso informacion" style="margin-bottom:20px">
+          <div class="aviso-icono" style="color:var(--bav-dorado)">ℹ</div>
+          <div class="aviso-texto">Este panel cruza lo que registró el operario en PRODTRACK contra el inventario de bodega y los promedios históricos. Las inconsistencias señalan posibles errores de digitación o irregularidades que el supervisor debe verificar.</div>
+        </div>
+        <div class="fila-resumen" style="grid-template-columns:repeat(3,1fr)">
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Registros coherentes</div><div class="stat-valor sv-verde">6/8</div></div>
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Inconsistencias</div><div class="stat-valor sv-rojo">2</div></div>
+          <div class="tarjeta-stat"><div class="stat-etiqueta">Última verificación</div><div class="stat-valor sv-dorado" style="font-size:14px">10:55 hoy</div></div>
+        </div>
+        <div class="contenedor-tabla" style="margin-bottom:18px">
+          <table class="tabla-coherencia">
+            <thead><tr><th>Proceso</th><th>Dato en PRODTRACK</th><th>Dato en Bodega / Histórico</th><th>Diferencia</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td class="td-nombre-proceso">Inspección de Envase</td><td>11 estibas</td><td>11 estibas en inventario</td><td>0%</td><td><span class="co-ok">✓ Coherente</span></td></tr>
+              <tr><td class="td-nombre-proceso">Fixing</td><td>142 envases</td><td>139 en trazabilidad retorno</td><td>+2%</td><td><span class="co-ok">✓ Coherente</span></td></tr>
+              <tr><td class="td-nombre-proceso">Envase Extrasucio</td><td>95 envases</td><td>94 en trazabilidad retorno</td><td>+1%</td><td><span class="co-ok">✓ Coherente</span></td></tr>
+              <tr style="background:rgba(200,16,46,0.04)"><td class="td-nombre-proceso">Sorting</td><td>410 unidades</td><td>380 en bodega de salida</td><td style="color:var(--bav-rojo);font-family:var(--mono)">+7.9% ⚠</td><td><span class="co-error">✗ Inconsistente</span></td></tr>
+              <tr><td class="td-nombre-proceso">Tapacódigo</td><td>320 bandejas</td><td>318 en despacho</td><td>+0.6%</td><td><span class="co-ok">✓ Coherente</span></td></tr>
+              <tr><td class="td-nombre-proceso">Maquila</td><td>1.240 unidades</td><td>1.230 en bodega</td><td>+0.8%</td><td><span class="co-ok">✓ Coherente</span></td></tr>
+              <tr><td class="td-nombre-proceso">Reparación de Estibas</td><td>18 estibas</td><td>17 en conteo físico</td><td>+5.5%</td><td><span class="co-alerta">⚠ Revisar</span></td></tr>
+              <tr style="background:rgba(200,16,46,0.04)"><td class="td-nombre-proceso">Vertimientos</td><td>84 litros</td><td>Promedio histórico: 71L</td><td style="color:var(--bav-rojo);font-family:var(--mono)">+18.3% ⚠</td><td><span class="co-error">✗ Inconsistente</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="aviso error">
+          <div class="aviso-icono" style="color:var(--bav-rojo)">⚠</div>
+          <div class="aviso-texto"><strong>Acción requerida:</strong> Sorting y Vertimientos presentan desviaciones significativas. Mientras el dato dependa del operario, el sistema no puede garantizar exactitud. Ver <strong>Sensórica Propuesta</strong> para la solución de mediano plazo.</div>
+        </div>
+      </div>
+
+      <!-- ─── COMPARADOR DE TURNOS ─── -->
+      <div id="panel-comparador" class="panel">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel">Comparador de Turnos</div><div class="subtitulo-panel">Rendimiento por proceso · hoy vs semana anterior</div></div>
+        </div>
+        <div class="aviso informacion" style="margin-bottom:20px">
+          <div class="aviso-icono" style="color:var(--bav-dorado)">ℹ</div>
+          <div class="aviso-texto">Compara el rendimiento de cada proceso entre los tres turnos del día. Los colores indican si el turno cumplió la meta: <span style="color:var(--verde)">verde = cumplió</span>, <span style="color:var(--amarillo)">amarillo = en riesgo</span>, <span style="color:var(--bav-rojo)">rojo = por debajo</span>.</div>
+        </div>
+        <div class="fila-resumen" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+          <div class="tarjeta-stat" style="border-top:3px solid var(--bav-rojo)"><div class="stat-etiqueta">Turno 1 · 06–14h</div><div class="stat-valor sv-verde">82%</div><div style="font-size:11px;color:var(--texto2);margin-top:4px">Mejor turno del día</div></div>
+          <div class="tarjeta-stat" style="border-top:3px solid var(--bav-dorado)"><div class="stat-etiqueta">Turno 2 · 14–22h</div><div class="stat-valor sv-dorado">71%</div><div style="font-size:11px;color:var(--texto2);margin-top:4px">En curso</div></div>
+          <div class="tarjeta-stat" style="border-top:3px solid var(--texto3)"><div class="stat-etiqueta">Turno 3 · 22–06h</div><div class="stat-valor" style="color:var(--texto3)">—</div><div style="font-size:11px;color:var(--texto3);margin-top:4px">Sin iniciar</div></div>
+        </div>
+        <div class="contenedor-tabla">
+          <table class="tabla-comparador">
+            <thead>
+              <tr>
+                <th>Proceso</th>
+                <th class="turno-col">Turno 1 (hoy)</th>
+                <th class="turno-col">Turno 2 (hoy)</th>
+                <th>Turno 1 (ayer)</th>
+                <th>Promedio semana</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-proceso-nombre">Inspección de Envase</td><td class="celda-turno ct-riesgo">78%<br><span style="font-size:10px;color:var(--texto3)">11/14 estibas</span></td><td class="celda-turno ct-bien">86%<br><span style="font-size:10px;color:var(--texto3)">12/14 estibas</span></td><td class="celda-turno ct-bien">100%</td><td class="celda-turno ct-bien">88%</td></tr>
+              <tr><td class="td-proceso-nombre">Fixing</td><td class="celda-turno ct-riesgo">63%</td><td class="celda-turno ct-bien">81%</td><td class="celda-turno ct-bien">77%</td><td class="celda-turno ct-riesgo">68%</td></tr>
+              <tr><td class="td-proceso-nombre">Envase Extrasucio</td><td class="celda-turno ct-bien">89%</td><td class="celda-turno ct-bien">92%</td><td class="celda-turno ct-bien">85%</td><td class="celda-turno ct-bien">87%</td></tr>
+              <tr><td class="td-proceso-nombre">Tapacódigo</td><td class="celda-turno ct-bien">85%</td><td class="celda-turno ct-bien">88%</td><td class="celda-turno ct-bien">91%</td><td class="celda-turno ct-bien">86%</td></tr>
+              <tr><td class="td-proceso-nombre">Sorting</td><td class="celda-turno ct-bajo">51% ⚠</td><td class="celda-turno ct-riesgo">72%</td><td class="celda-turno ct-bien">84%</td><td class="celda-turno ct-riesgo">64%</td></tr>
+              <tr><td class="td-proceso-nombre">Maquila</td><td class="celda-turno ct-bien">91%</td><td class="celda-turno ct-bien">87%</td><td class="celda-turno ct-bien">93%</td><td class="celda-turno ct-bien">90%</td></tr>
+              <tr><td class="td-proceso-nombre">Reparación de Estibas</td><td class="celda-turno ct-bien">90%</td><td class="celda-turno ct-bien">85%</td><td class="celda-turno ct-bien">88%</td><td class="celda-turno ct-bien">87%</td></tr>
+              <tr><td class="td-proceso-nombre">Vertimientos</td><td class="celda-turno ct-riesgo">+18% hist.</td><td class="celda-turno ct-bien">Normal</td><td class="celda-turno ct-bien">Normal</td><td class="celda-turno ct-riesgo">+8% hist.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="aviso precaucion" style="margin-top:18px">
+          <div class="aviso-icono" style="color:var(--amarillo)">→</div>
+          <div class="aviso-texto"><strong>Hallazgo clave:</strong> Sorting tiene rendimiento bajo de forma consistente en el Turno 1. Esto sugiere un problema de dotación, material entrante o ritmo de trabajo en ese horario específico. Requiere investigación.</div>
+        </div>
+      </div>
+
+      <!-- ─── HOJA DE RUTA ─── -->
+      <div id="panel-hoja-ruta" class="panel">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel">Hoja de Ruta Tecnológica</div><div class="subtitulo-panel">De registro manual a captura automatizada</div></div>
+        </div>
+        <div class="aviso informacion" style="margin-bottom:22px">
+          <div class="aviso-icono" style="color:var(--bav-dorado)">→</div>
+          <div class="aviso-texto">Una aplicación de registro manual mejora el orden, pero <strong>no elimina errores humanos ni garantiza la calidad del dato</strong>. Esta hoja de ruta define cómo evolucionar hacia captura automatizada de forma progresiva, con inversión justificada en cada etapa.</div>
+        </div>
+        <div class="cuadricula-ruta">
+          <div class="tarjeta-fase">
+            <div class="fase-etiqueta fase-cp">FASE ACTUAL — Corto plazo (0–3 meses)</div>
+            <div class="fase-titulo">Registro Digital Estructurado</div>
+            <div class="lista-fase">
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>Reemplazar WhatsApp por formularios digitales estructurados</div></div>
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>Cada operario ve únicamente su proceso asignado</div></div>
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>Validaciones de rango: detecta datos imposibles antes de guardar</div></div>
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>Registro de tiempos muertos y causas</div></div>
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>Barra de progreso de meta visible para el operario</div></div>
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>Cierre automático de turno con resumen descargable</div></div>
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>Comparador de turnos para detectar patrones</div></div>
+            </div>
+          </div>
+          <div class="tarjeta-fase">
+            <div class="fase-etiqueta fase-mp">FASE 2 — Mediano plazo (3–9 meses)</div>
+            <div class="fase-titulo">Sensórica y Captura Automatizada</div>
+            <div class="lista-fase">
+              <div class="item-fase"><div class="fi-icono fi-siguiente">→</div><div>Lectores de código de barras en Tapacódigo y Sorting</div></div>
+              <div class="item-fase"><div class="fi-icono fi-siguiente">→</div><div>Contadores de paso en banda para Inspección de Envase</div></div>
+              <div class="item-fase"><div class="fi-icono fi-siguiente">→</div><div>Báscula con salida digital en Vertimientos</div></div>
+              <div class="item-fase"><div class="fi-icono fi-siguiente">→</div><div>Datos de sensores integrados automáticamente al sistema</div></div>
+              <div class="item-fase"><div class="fi-icono fi-siguiente">→</div><div>Eliminación gradual del ingreso manual en procesos críticos</div></div>
+            </div>
+          </div>
+          <div class="tarjeta-fase">
+            <div class="fase-etiqueta fase-lp">FASE 3 — Largo plazo (9–18 meses)</div>
+            <div class="fase-titulo">Integración con Sistemas Corporativos</div>
+            <div class="lista-fase">
+              <div class="item-fase"><div class="fi-icono fi-futuro">○</div><div>Conexión con SAP / sistema central de AB InBev</div></div>
+              <div class="item-fase"><div class="fi-icono fi-futuro">○</div><div>Cruce automático producción vs inventario en tiempo real</div></div>
+              <div class="item-fase"><div class="fi-icono fi-futuro">○</div><div>Alertas automáticas de inconsistencias entre sistemas</div></div>
+              <div class="item-fase"><div class="fi-icono fi-futuro">○</div><div>Modelos predictivos de productividad por turno</div></div>
+              <div class="item-fase"><div class="fi-icono fi-futuro">○</div><div>Escalamiento a otras plantas de la red Bavaria</div></div>
+            </div>
+          </div>
+          <div class="tarjeta-fase">
+            <div class="fase-etiqueta fase-cp">GESTIÓN DEL CAMBIO — Paralelo a todas las fases</div>
+            <div class="fase-titulo">Adopción por parte del equipo</div>
+            <div class="lista-fase">
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>Los operarios participaron en el diseño de los formularios</div></div>
+              <div class="item-fase"><div class="fi-icono fi-hecho">✓</div><div>El operario ve su propio avance: genera motivación sin presión</div></div>
+              <div class="item-fase"><div class="fi-icono fi-siguiente">→</div><div>El supervisor valida registros al cierre de turno como rutina</div></div>
+              <div class="item-fase"><div class="fi-icono fi-siguiente">→</div><div>Los datos se usan para reconocer turnos de buen desempeño</div></div>
+              <div class="item-fase"><div class="fi-icono fi-futuro">○</div><div>Incentivos vinculados a cumplimiento medido con datos reales</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── SENSÓRICA PROPUESTA ─── -->
+      <div id="panel-sensorica" class="panel">
+        <div class="encabezado-panel">
+          <div><div class="titulo-panel">Sensórica Propuesta</div><div class="subtitulo-panel">Tecnologías accesibles para automatizar la captura de datos</div></div>
+        </div>
+        <div class="aviso informacion" style="margin-bottom:20px">
+          <div class="aviso-icono" style="color:var(--bav-dorado)">ℹ</div>
+          <div class="aviso-texto">Empresas como <strong>Zebra Technologies</strong> y <strong>Etimarcas Colombia</strong> ofrecen soluciones de lectura y conteo aplicables a procesos industriales a bajo costo. Estas tecnologías permiten capturar datos <strong>sin depender del operario</strong>, eliminando el principal riesgo del registro manual.</div>
+        </div>
+        <div class="cuadricula-sensores">
+          <div class="tarjeta-sensor propuesto"><div class="sensor-estado se-propuesto">FASE 2 · PROPUESTO</div><div class="sensor-nombre">Lector de Código de Barras</div><div class="sensor-proceso">Tapacódigo · Sorting</div><div class="sensor-tecnologia">Zebra DS2208 / DS8100</div><div class="sensor-beneficio">Escanea cada bandeja al pasar. Elimina el conteo manual. Dato generado automáticamente. Costo estimado: $150–300 USD por unidad.</div></div>
+          <div class="tarjeta-sensor propuesto"><div class="sensor-estado se-propuesto">FASE 2 · PROPUESTO</div><div class="sensor-nombre">Contador de Paso Fotoeléctrico</div><div class="sensor-proceso">Inspección de Envase · Maquila</div><div class="sensor-tecnologia">Sensor ojo electrónico industrial</div><div class="sensor-beneficio">Detecta cada botella que pasa por la banda. Cuenta en tiempo real sin acción del operario. Soluciones Etimarcas Colombia desde $200 USD.</div></div>
+          <div class="tarjeta-sensor propuesto"><div class="sensor-estado se-propuesto">FASE 2 · PROPUESTO</div><div class="sensor-nombre">Báscula Industrial con Salida Digital</div><div class="sensor-proceso">Vertimientos</div><div class="sensor-tecnologia">Báscula conectada al sistema vía USB</div><div class="sensor-beneficio">Mide el volumen vertido automáticamente. Elimina la estimación manual. El dato va directo al sistema sin digitación. $300–500 USD.</div></div>
+          <div class="tarjeta-sensor propuesto"><div class="sensor-estado se-propuesto">FASE 2 · PROPUESTO</div><div class="sensor-nombre">Lector RFID en Estibas</div><div class="sensor-proceso">Reparación de Estibas · Sorting</div><div class="sensor-tecnologia">Etiquetas RFID pasivas + lector fijo</div><div class="sensor-beneficio">Cada estiba tiene una etiqueta. El sistema registra automáticamente cuántas pasan sin que el operario cuente ni reporte. $400–800 USD instalado.</div></div>
+          <div class="tarjeta-sensor propuesto"><div class="sensor-estado se-propuesto">FASE 3 · INTEGRACIÓN</div><div class="sensor-nombre">Conexión con Sistema Central</div><div class="sensor-proceso">Todos los procesos</div><div class="sensor-tecnologia">API REST · Conector Google Sheets</div><div class="sensor-beneficio">Los datos de PRODTRACK se cruzan automáticamente con el inventario de bodega. Las inconsistencias se detectan en tiempo real sin revisión manual.</div></div>
+          <div class="tarjeta-sensor propuesto"><div class="sensor-estado se-propuesto">FASE 2 · PROPUESTO</div><div class="sensor-nombre">Tableta Industrial con Escáner</div><div class="sensor-proceso">Fixing · Envase Extrasucio</div><div class="sensor-tecnologia">Zebra ET40 / ET45</div><div class="sensor-beneficio">Tableta resistente a planta con escáner integrado. El operario escanea el envase en lugar de digitar. Reduce errores de captura en más del 70%. $400–600 USD.</div></div>
+        </div>
+        <div class="aviso exito">
+          <div class="aviso-icono" style="color:var(--verde)">✓</div>
+          <div class="aviso-texto"><strong>Impacto esperado de la sensórica:</strong> reducción del error de captura de ~15% a menos del 1%. Eliminación de la dependencia del operario en 5 de los 8 procesos. Datos en tiempo real sin latencia de registro. Retorno estimado en 4–6 meses.</div>
+        </div>
+      </div>
+
+    </div><!-- fin contenido-principal -->
+  </div>
+</div>
+
+<div class="notificacion" id="notificacion">
+  <div class="not-icono" id="not-icono">✓</div>
+  <span id="not-mensaje">—</span>
+</div>
+
+<script>
+// ══ DEFINICIONES DE FORMULARIOS ══════════════════════════════════
+const FORMULARIOS = {
+  'f-insp':{titulo:'Inspección de Envase (AI)',desc:'Meta del turno: 14 estibas · validación de rango activa',meta:14,unidad:'estibas',
+    campos:[
+      {etiqueta:'Estibas completadas',tipo:'number',ph:'ej: 11',id:'estibas',min:0,max:14,alertaMax:'No puede superar la meta de 14 estibas por turno.'},
+      {etiqueta:'Botellas aceptadas', tipo:'number',ph:'ej: 480',id:'aceptadas'},
+      {etiqueta:'Botellas rechazadas',tipo:'number',ph:'ej: 24', id:'rechazadas',ratioMax:{ref:'aceptadas',ratio:0.3,alerta:'Tasa de rechazo supera el 30%. Verifica antes de guardar.'}},
+      {etiqueta:'Causa principal de rechazo',tipo:'select',ops:['Suciedad','Daño físico','Elemento extraño','Otro']}
+    ]},
+  'f-fixing':{titulo:'Fixing',desc:'Retiro de elementos extraños · validación de coherencia activa',meta:0,unidad:'envases',
+    campos:[
+      {etiqueta:'Envases intervenidos',tipo:'number',ph:'ej: 200',id:'intervenidos'},
+      {etiqueta:'Envases recuperados', tipo:'number',ph:'ej: 175',id:'recuperados',menorIgualQue:'intervenidos',alerta:'Los recuperados no pueden superar los intervenidos.'},
+      {etiqueta:'Envases descartados', tipo:'number',ph:'ej: 25', id:'descartados'},
+      {etiqueta:'Tipo de elemento extraño',tipo:'select',ops:['Metal','Orgánico','Piedra','Otro']}
+    ]},
+  'f-extra':{titulo:'Revisión de Envase Extrasucio',desc:'Los 3 campos numéricos deben sumar el total revisado',meta:0,unidad:'envases',
+    campos:[
+      {etiqueta:'Total envases revisados', tipo:'number',ph:'ej: 300',id:'total'},
+      {etiqueta:'Recuperables (a lavado)', tipo:'number',ph:'ej: 220',id:'recup'},
+      {etiqueta:'Descarte directo',        tipo:'number',ph:'ej: 45', id:'desc'},
+      {etiqueta:'Requieren Fixing',        tipo:'number',ph:'ej: 35', id:'fix'}
+    ],
+    verificarSuma:{campos:['recup','desc','fix'],ref:'total',alerta:'La suma de recuperables + descarte + fixing debe igual al total revisado.'}},
+  'f-tapa':{titulo:'Tapacódigo',desc:'Registro por lotes · ritmo calculado automáticamente',meta:400,unidad:'bandejas',
+    campos:[
+      {etiqueta:'Bandejas completadas',tipo:'number',ph:'ej: 320',id:'bandejas',min:0,max:500},
+      {etiqueta:'Hora de registro',   tipo:'time',  ph:'',        id:'hora'}
+    ]},
+  'f-sort':{titulo:'Sorting',desc:'Las unidades reportadas se cruzan con bodega al guardar',meta:800,unidad:'unidades',
+    campos:[
+      {etiqueta:'Unidades clasificadas', tipo:'number',ph:'ej: 800',id:'unidades'},
+      {etiqueta:'Referencias procesadas',tipo:'select',ops:['Botella 330ml','Botella 500ml','Botella 1L','Mixto']}
+    ]},
+  'f-maq':{titulo:'Maquila',desc:'Productividad ajustada por número de personas',meta:0,unidad:'unidades',
+    campos:[
+      {etiqueta:'Personas en turno',        tipo:'number',ph:'ej: 4',    id:'personas',min:1,max:15},
+      {etiqueta:'Presentación de entrada',  tipo:'select',ops:['24 latas','12 latas','Otro']},
+      {etiqueta:'Presentación de salida',   tipo:'select',ops:['Sixpack (6u)','Paquete 4u','Otro']},
+      {etiqueta:'Unidades reconfiguradas',  tipo:'number',ph:'ej: 1200', id:'unidades'}
+    ]},
+  'f-est':{titulo:'Reparación de Estibas',desc:'Aptas + no aptas deben sumar las reparadas',meta:20,unidad:'estibas',
+    campos:[
+      {etiqueta:'Estibas reparadas',      tipo:'number',ph:'ej: 20',id:'reparadas'},
+      {etiqueta:'Estibas aptas (salida)', tipo:'number',ph:'ej: 18',id:'aptas',menorIgualQue:'reparadas',alerta:'Las aptas no pueden superar el total de reparadas.'},
+      {etiqueta:'Estibas no aptas',       tipo:'number',ph:'ej: 2', id:'noaptas'}
+    ]},
+  'f-vert':{titulo:'Vertimientos',desc:'Volumen validado contra promedio histórico del turno (71L)',meta:0,unidad:'litros',
+    campos:[
+      {etiqueta:'Volumen vertido (litros)',tipo:'number',ph:'ej: 84',id:'litros',alertaHistorico:71,alerta:'Volumen significativamente mayor al histórico (71L). Confirma la causa antes de guardar.'},
+      {etiqueta:'Causa del vertimiento',  tipo:'select',ops:['Vencimiento','Contaminación','Daño físico','No conformidad de calidad','Otro']}
+    ]}
+};
+
+const LISTA_PROCESOS = [
+  {id:'f-insp', etiqueta:'Inspección de Envase'},{id:'f-fixing',etiqueta:'Fixing'},
+  {id:'f-extra',etiqueta:'Envase Extrasucio'},{id:'f-tapa',etiqueta:'Tapacódigo'},
+  {id:'f-sort', etiqueta:'Sorting'},{id:'f-maq',etiqueta:'Maquila'},
+  {id:'f-est',  etiqueta:'Reparación de Estibas'},{id:'f-vert',etiqueta:'Vertimientos'}
+];
+
+let usuarioActual = null;
+let pausaActiva   = false;
+let tiempoPausa   = 0;
+let temporizadorPausa = null;
+let causaPausaActual  = null;
+let inicioPausa   = null;
+let totalMinutosMuertos = 0;
+let contadorPausas = 0;
+let causasRegistradas = {};
+
+// ══ CONSTRUIR FORMULARIO HTML ══════════════════════════════════
+function construirFormulario(idForm, nombreProceso) {
+  const def = FORMULARIOS[idForm];
+  if (!def) return '';
+  let campos = '';
+  def.campos.forEach(c => {
+    if (c.tipo === 'select') {
+      campos += `<div class="grupo-campo"><label class="etiqueta-campo">${c.etiqueta}</label><div class="envoltorio-select"><select data-id="${c.id||''}"><option value="">Seleccionar...</option>${c.ops.map(o=>`<option>${o}</option>`).join('')}</select></div></div>`;
+    } else {
+      const v = c.tipo==='time'?`value="${new Date().toTimeString().slice(0,5)}"`:''
+      campos += `<div class="grupo-campo"><label class="etiqueta-campo">${c.etiqueta}</label><input type="${c.tipo}" placeholder="${c.ph}" data-id="${c.id||''}" ${v}><div class="advertencia-campo" id="adv-${c.id||'x'}"></div></div>`;
+    }
+  });
+  return `<div class="tarjeta-formulario">
+    <div class="form-titulo">${def.titulo}</div>
+    <div class="form-descripcion">${def.desc}</div>
+    <div class="cuadricula-campos">${campos}</div>
+    <div class="aviso precaucion" style="margin-bottom:14px;display:none" id="aviso-global-${idForm}">
+      <div class="aviso-icono" style="color:var(--amarillo)">⚠</div>
+      <div class="aviso-texto" id="aviso-global-texto-${idForm}"></div>
+    </div>
+    <button class="boton-guardar" onclick="manejarGuardado(this,'${nombreProceso}','${idForm}')">GUARDAR REGISTRO</button>
+  </div>`;
+}
+
+// ══ INGRESO ══════════════════════════════════════════════════
+function alCambiarUsuario() {
+  const val = document.getElementById('sel-usuario').value;
+  const p   = document.getElementById('vista-previa-rol');
+  if (!val){p.style.display='none';return;}
+  const rol = val.split('|')[0];
+  p.style.display='inline-block';
+  p.className='etiqueta-rol '+rol;
+  p.textContent={operario:'OPERARIO',supervisor:'SUPERVISOR DE TURNO',admin:'ADMINISTRADOR'}[rol]||rol;
+}
+
+function ingresar() {
+  const val   = document.getElementById('sel-usuario').value;
+  const turno = document.getElementById('sel-turno').value;
+  if (!val){alert('Selecciona un usuario');return;}
+  const [rol,idForm,nombre,proceso] = val.split('|');
+  usuarioActual = {rol,idForm,nombre,proceso,turno:turno.split('·')[0].trim()};
+
+  document.getElementById('barra-nombre').textContent = nombre;
+  const ins = document.getElementById('insignia-rol');
+  ins.textContent = {operario:'OPERARIO',supervisor:'SUPERVISOR',admin:'ADMINISTRADOR'}[rol];
+  ins.className   = 'insignia-rol '+rol;
+
+  document.getElementById('rc-turno-label').textContent = turno;
+  configurarInterfaz();
+  document.getElementById('pantalla-ingreso').classList.remove('activa');
+  document.getElementById('pantalla-principal').classList.add('activa');
+  iniciarReloj();
+}
+
+function configurarInterfaz() {
+  const esSup = usuarioActual.rol==='supervisor'||usuarioActual.rol==='admin';
+  const elementosSup = ['nav-vista-general','nav-tiempos-muertos','nav-cierre-turno','nav-historial','nav-coherencia','nav-comparador','nav-hoja-ruta','nav-sensorica'];
+  elementosSup.forEach(id => document.getElementById(id).classList.toggle('oculto',!esSup));
+
+  document.querySelectorAll('.item-lateral').forEach(s=>s.classList.remove('activo'));
+  if (esSup) {
+    document.getElementById('nav-vista-general').classList.add('activo');
+    mostrarPanel('vista-general');
+    construirRegistroSupervisor();
+  } else {
+    document.getElementById('nav-mi-registro').classList.add('activo');
+    mostrarPanel('mi-registro');
+    construirRegistroOperario();
+  }
+}
+
+function construirRegistroOperario() {
+  document.getElementById('titulo-registro').textContent   = 'Mi Registro — '+usuarioActual.proceso;
+  document.getElementById('subtitulo-registro').textContent = 'Tu proceso asignado · '+usuarioActual.turno;
+  document.getElementById('bloque-supervisor').style.display = 'none';
+  document.getElementById('bloque-operario').style.display   = 'block';
+
+  // Iniciales avatar
+  const ini = usuarioActual.nombre.split(' ').map(p=>p[0]).join('').slice(0,2);
+  document.getElementById('bo-iniciales').textContent = ini;
+  document.getElementById('bo-nombre').textContent    = usuarioActual.nombre;
+  document.getElementById('bo-proceso').textContent   = '📋 '+usuarioActual.proceso;
+
+  // Barra de progreso
+  const def = FORMULARIOS[usuarioActual.idForm];
+  if (def && def.meta > 0) {
+    document.getElementById('po-titulo').textContent    = 'Avance del turno';
+    document.getElementById('po-proceso-sub').textContent = usuarioActual.proceso;
+    document.getElementById('po-meta-label').textContent  = 'Meta: '+def.meta+' '+def.unidad;
+    document.getElementById('po-actual').textContent      = '0 de '+def.meta+' '+def.unidad;
+    document.getElementById('bloque-progreso').style.display = 'block';
+  } else {
+    document.getElementById('bloque-progreso').style.display = 'none';
+  }
+
+  document.getElementById('ranura-formulario-operario').innerHTML = construirFormulario(usuarioActual.idForm, usuarioActual.proceso);
+}
+
+function construirRegistroSupervisor() {
+  document.getElementById('titulo-registro').textContent    = 'Registro Manual';
+  document.getElementById('subtitulo-registro').textContent = 'Selecciona el proceso · '+usuarioActual.turno;
+  document.getElementById('bloque-operario').style.display   = 'none';
+  document.getElementById('bloque-supervisor').style.display = 'block';
+
+  const contenedor = document.getElementById('botones-proceso');
+  contenedor.innerHTML='';
+  LISTA_PROCESOS.forEach((p,i) => {
+    const btn = document.createElement('button');
+    btn.className    = 'boton-proceso';
+    btn.textContent  = p.etiqueta;
+    btn.dataset.id   = p.id;
+    btn.onclick = () => {
+      contenedor.querySelectorAll('.boton-proceso').forEach(b=>b.classList.remove('activo'));
+      btn.classList.add('activo');
+      document.getElementById('ranura-formulario-supervisor').innerHTML = construirFormulario(p.id,p.etiqueta);
+    };
+    contenedor.appendChild(btn);
+    if (i===0) setTimeout(()=>btn.click(),80);
+  });
+}
+
+// ══ NAVEGACIÓN ══════════════════════════════════════════════
+function irA(nombre, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('activo'));
+  document.querySelectorAll('.item-lateral').forEach(s=>s.classList.remove('activo'));
+  document.getElementById('panel-'+nombre).classList.add('activo');
+  el.classList.add('activo');
+}
+function mostrarPanel(nombre) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('activo'));
+  document.getElementById('panel-'+nombre).classList.add('activo');
+}
+
+// ══ RELOJ ══════════════════════════════════════════════════
+function iniciarReloj() {
+  const el = document.getElementById('reloj');
+  if (!el) return;
+  const tick = ()=>el.textContent=new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  tick(); setInterval(tick,1000);
+}
+
+// ══ SALIR ══════════════════════════════════════════════════
+function salir() {
+  if (pausaActiva) finalizarPausa();
+  usuarioActual=null;
+  document.getElementById('sel-usuario').value='';
+  document.getElementById('vista-previa-rol').style.display='none';
+  document.getElementById('pantalla-principal').classList.remove('activa');
+  document.getElementById('pantalla-ingreso').classList.add('activa');
+}
+
+// ══ TIEMPO MUERTO ══════════════════════════════════════════
+function iniciarPausa() {
+  if (pausaActiva) return;
+  pausaActiva  = true;
+  inicioPausa  = new Date();
+  causaPausaActual = null;
+  tiempoPausa  = 0;
+  document.getElementById('causas-pausa').classList.add('visible');
+  document.getElementById('cronometro').classList.add('visible');
+  document.getElementById('btn-iniciar-pausa').classList.add('activo');
+  document.getElementById('btn-iniciar-pausa').style.display='none';
+  document.getElementById('btn-fin-pausa').style.display='block';
+  temporizadorPausa = setInterval(()=>{
+    tiempoPausa++;
+    const m=Math.floor(tiempoPausa/60).toString().padStart(2,'0');
+    const s=(tiempoPausa%60).toString().padStart(2,'0');
+    document.getElementById('cronometro').textContent=m+':'+s;
+  },1000);
+}
+
+function seleccionarCausa(el, causa) {
+  document.querySelectorAll('.causa-btn').forEach(b=>b.classList.remove('seleccionada'));
+  el.classList.add('seleccionada');
+  causaPausaActual = causa;
+}
+
+function finalizarPausa() {
+  if (!pausaActiva) return;
+  clearInterval(temporizadorPausa);
+  pausaActiva = false;
+  const fin = new Date();
+  const durMin = Math.ceil(tiempoPausa/60);
+  totalMinutosMuertos += durMin;
+  contadorPausas++;
+  if (causaPausaActual) causasRegistradas[causaPausaActual]=(causasRegistradas[causaPausaActual]||0)+1;
+
+  // Agregar fila a tabla tiempos muertos
+  const tbody = document.getElementById('tabla-pausas');
+  if (tbody.querySelector('td[colspan]')) tbody.innerHTML='';
+  const tr = document.createElement('tr');
+  tr.innerHTML=`<td>${inicioPausa.toTimeString().slice(0,5)}</td><td>${fin.toTimeString().slice(0,5)}</td><td style="font-family:var(--mono)">${durMin} min</td><td>${usuarioActual?.proceso||'—'}</td><td>${causaPausaActual||'No especificada'}</td>`;
+  tbody.appendChild(tr);
+
+  // Actualizar resumen
+  document.getElementById('total-tiempo-muerto').textContent = totalMinutosMuertos+' min';
+  document.getElementById('total-pausas').textContent         = contadorPausas;
+  document.getElementById('rc-tiempo-muerto').textContent     = totalMinutosMuertos+' min';
+  const causaMasFrecuente = Object.entries(causasRegistradas).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('causa-frecuente').textContent = causaMasFrecuente?causaMasFrecuente[0]:'—';
+  document.getElementById('total-pausa-label').textContent = 'Total acumulado: '+totalMinutosMuertos+' min parados';
+
+  // Reset UI
+  document.getElementById('causas-pausa').classList.remove('visible');
+  document.getElementById('cronometro').classList.remove('visible');
+  document.getElementById('cronometro').textContent='00:00';
+  document.getElementById('btn-iniciar-pausa').style.display='block';
+  document.getElementById('btn-fin-pausa').style.display='none';
+  document.getElementById('btn-iniciar-pausa').classList.remove('activo');
+  document.querySelectorAll('.causa-btn').forEach(b=>b.classList.remove('seleccionada'));
+  causaPausaActual=null;
+  notificar('Pausa de '+durMin+' min registrada', 'var(--amarillo)');
+}
+
+// ══ CIERRE DE TURNO ══════════════════════════════════════════
+function cerrarTurno() {
+  const c = document.getElementById('contador-registros');
+  document.getElementById('rc-registros').textContent = c?c.textContent:'8';
+  notificar('Turno cerrado · Reporte generado y guardado', 'var(--verde)');
+  setTimeout(()=>{
+    const el = document.getElementById('nav-cierre-turno');
+    if(el) irA('historial', document.getElementById('nav-historial'));
+  },2000);
+}
+
+// ══ GUARDADO CON VALIDACIÓN ══════════════════════════════════
+function manejarGuardado(btn, nombreProceso, idForm) {
+  const form   = btn.closest('.tarjeta-formulario');
+  const def    = FORMULARIOS[idForm];
+  const inputs = form.querySelectorAll('input[type="number"]');
+  let valido   = true;
+  let alertas  = [];
+
+  inputs.forEach(i=>{ if(!i.value){i.classList.add('invalido');valido=false;}else{i.classList.remove('invalido');}});
+  if (!valido){notificar('Completa todos los campos numéricos','var(--bav-rojo)');return;}
+
+  if (def) {
+    def.campos.forEach(c=>{
+      if (!c.id) return;
+      const inp = form.querySelector(`[data-id="${c.id}"]`);
+      if (!inp||inp.type==='select-one') return;
+      const val = parseFloat(inp.value);
+      if (c.min!==undefined&&val<c.min) alertas.push(`${c.etiqueta}: valor mínimo esperado es ${c.min}.`);
+      if (c.max!==undefined&&val>c.max) alertas.push(c.alertaMax||`${c.etiqueta}: supera el máximo esperado.`);
+      if (c.menorIgualQue){
+        const ref=form.querySelector(`[data-id="${c.menorIgualQue}"]`);
+        if(ref&&val>parseFloat(ref.value)) alertas.push(c.alerta);
+      }
+      if (c.ratioMax){
+        const ref=form.querySelector(`[data-id="${c.ratioMax.ref}"]`);
+        if(ref){const rv=parseFloat(ref.value);if(rv>0&&val/rv>c.ratioMax.ratio) alertas.push(c.ratioMax.alerta);}
+      }
+      if (c.alertaHistorico&&val>c.alertaHistorico*1.15) alertas.push(c.alerta);
+    });
+    if (def.verificarSuma){
+      const total=parseFloat(form.querySelector(`[data-id="${def.verificarSuma.ref}"]`)?.value||0);
+      const suma=def.verificarSuma.campos.reduce((acc,fid)=>{
+        const el=form.querySelector(`[data-id="${fid}"]`);
+        return acc+(el?parseFloat(el.value)||0:0);
+      },0);
+      if(Math.abs(suma-total)>1) alertas.push(def.verificarSuma.alerta);
+    }
+  }
+
+  if (alertas.length>0) {
+    const avEl = form.querySelector('[id^="aviso-global-"]');
+    const avTx = form.querySelector('[id^="aviso-global-texto-"]');
+    if(avEl&&avTx){avTx.innerHTML=alertas.map(a=>`⚠ ${a}`).join('<br>');avEl.style.display='flex';}
+    btn.textContent='⚠ CONFIRMAR DE TODAS FORMAS';
+    btn.className='boton-guardar alerta-confirmacion';
+    btn.onclick=()=>guardarRegistro(btn,nombreProceso,form,idForm);
+    notificar('Hay advertencias. Revisa antes de confirmar.','var(--amarillo)');
+    return;
+  }
+  guardarRegistro(btn,nombreProceso,form,idForm);
+}
+
+function guardarRegistro(btn, nombreProceso, form, idForm) {
+  const inputs = form.querySelectorAll('input[type="number"]');
+  const hora   = new Date().toTimeString().slice(0,5);
+  const cant   = [...inputs][0]?.value||'—';
+  const def    = FORMULARIOS[idForm];
+
+  // Historial
+  const tbody=document.getElementById('tabla-historial');
+  const tr=document.createElement('tr');
+  tr.style.opacity='0';
+  tr.innerHTML=`<td>${hora}</td><td class="td-proceso">${nombreProceso}</td><td>${usuarioActual?.nombre||'—'}</td><td>${cant} uds</td><td><span class="co-ok">✓ Coherente</span></td><td><span class="pastilla p-verde">✓ OK</span></td>`;
+  tbody.insertBefore(tr,tbody.firstChild);
+  setTimeout(()=>tr.style.cssText+='opacity:1;transition:opacity 0.4s',30);
+
+  // Contador
+  const c=document.getElementById('contador-registros');
+  if(c) c.textContent=parseInt(c.textContent)+1;
+  const rc=document.getElementById('rc-registros');
+  if(rc) rc.textContent=parseInt(rc.textContent)+1;
+
+  // Actualizar barra de progreso operario
+  if (usuarioActual?.rol==='operario' && def?.meta>0) {
+    const actual = parseInt(cant)||0;
+    const pct    = Math.min(Math.round((actual/def.meta)*100),100);
+    document.getElementById('po-porcentaje').textContent = pct+'%';
+    document.getElementById('po-relleno').style.width    = pct+'%';
+    document.getElementById('po-actual').textContent     = actual+' de '+def.meta+' '+def.unidad;
+  }
+
+  inputs.forEach(i=>i.value='');
+  btn.textContent='GUARDAR REGISTRO';
+  btn.className='boton-guardar';
+  btn.onclick=()=>manejarGuardado(btn,nombreProceso,idForm);
+  const av=form.querySelector('[id^="aviso-global-"]');
+  if(av) av.style.display='none';
+  notificar('✓ Registro guardado — '+nombreProceso,'var(--verde)');
+}
+
+// ══ NOTIFICACIÓN ══════════════════════════════════════════
+function notificar(msg, color) {
+  const n=document.getElementById('notificacion');
+  n.style.borderColor=n.style.borderLeftColor=color;
+  document.getElementById('not-mensaje').textContent=msg;
+  document.getElementById('not-icono').style.color=color;
+  n.classList.add('visible');
+  clearTimeout(n._t);
+  n._t=setTimeout(()=>n.classList.remove('visible'),3500);
+}
+
+// ══ EXPORTAR ══════════════════════════════════════════════
+function exportarCSV() {
+  const filas=[['Hora','Proceso','Operario','Cantidad','Validación','Estado']];
+  document.querySelectorAll('#tabla-historial tr').forEach(tr=>{
+    filas.push([...tr.querySelectorAll('td')].map(c=>c.textContent.trim()));
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([filas.map(f=>f.join(',')).join('\n')],{type:'text/csv'}));
+  a.download='PRODTRACK_historial_turno.csv';a.click();
+  notificar('Exportando historial a Excel...','var(--bav-dorado)');
+}
+</script>
+</body>
+</html>
